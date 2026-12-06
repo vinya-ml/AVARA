@@ -541,11 +541,14 @@ class AIAstrologyService {
       },
     ];
 
-    final maxTokens = wantsDetail ? 1100 : (isVoiceTwinMode ? 520 : 280);
+    // openai/gpt-oss-20b is a reasoning model whose internal reasoning tokens count toward max_tokens;
+    // keep reasoning_effort='low' with ample max_tokens so content is never truncated or empty.
+    final maxTokens = wantsDetail ? 2000 : 1200;
     final body = jsonEncode({
       'model': 'openai/gpt-oss-20b',
       'messages': messages,
       'temperature': 0.7,
+      'reasoning_effort': 'low',
       'max_tokens': maxTokens,
     });
 
@@ -586,6 +589,14 @@ class AIAstrologyService {
                 ?.toString() ??
             '';
         final (cleanDisplay, nativeSpeech) = extractNativeSpeech(content);
+        if (cleanDisplay.trim().isEmpty) {
+          if (attempt < maxAttempts) {
+            await Future<void>.delayed(const Duration(milliseconds: 500));
+            continue;
+          }
+          return _recordNativeSpeechTwin(languageMode, _localizedFallbackBusy);
+        }
+
         if (nativeSpeech != null && isVoiceTwinMode) {
           _lastSpeechText = nativeSpeech;
           _lastSpeechMode = languageMode == AvaraLanguageMode.tanglish
