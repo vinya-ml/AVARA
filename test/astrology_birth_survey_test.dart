@@ -634,5 +634,32 @@ void main() {
       expect(service.lastSpeechMode, equals(AvaraLanguageMode.telugu));
       expect(service.lastSpeechText, contains('పుట్టిన తేదీ'));
     });
+
+    test('TtsService maps sacred mantras and translations to exact bundled audio assets for mobile parity', () {
+      expect(
+        TtsService.sacredChantAssetFor('ॐ असतो मा सद्गमय'),
+        equals('assets/audio/asato_ma_sanskrit.m4a'),
+      );
+      expect(
+        TtsService.sacredChantAssetFor('ॐ भूर्भुवः स्वः गायत्री'),
+        equals('assets/audio/gayatri_mantra.m4a'),
+      );
+      expect(
+        TtsService.sacredChantAssetFor('ॐ त्र्यम्बकं यजामहे'),
+        equals('assets/audio/maha_mrityunjaya.m4a'),
+      );
+      expect(
+        TtsService.translationAssetFor('gayatri', 'tanglish'),
+        equals('assets/audio/gayatri_meaning_te.mp3'),
+      );
+      expect(
+        TtsService.translationAssetFor('mrityunjaya', 'manglish'),
+        equals('assets/audio/mrityunjaya_meaning_ml.mp3'),
+      );
+      expect(
+        TtsService.translationAssetFor('om_namah_shivaya', 'en'),
+        equals('assets/audio/om_namah_shivaya_meaning_en.mp3'),
+      );
+    });
   });
 }
